@@ -1,0 +1,20 @@
+# Local stack. Stage 1 only needs `api`; `db` is for phase 2 (app database + pgvector).
+#   docker compose -f infra/docker-compose.yml up api
+services:
+  api:
+    build: ../backend
+    env_file: ../backend/.env
+    ports: ["8000:8000"]
+
+  db:
+    image: pgvector/pgvector:pg16
+    profiles: ["phase2"]
+    environment:
+      POSTGRES_USER: querypilot
+      POSTGRES_PASSWORD: querypilot
+      POSTGRES_DB: querypilot
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+volumes:
+  pgdata:

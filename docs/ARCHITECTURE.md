@@ -19,22 +19,22 @@ Status: locked for v1 (Nov 2026). Changes go through a short decision record in 
 |---|---|---|
 | Backend language | Python 3.12 | Best LLM and data tooling; typed with Pydantic and mypy |
 | API framework | FastAPI | Async, typed request and response models, OpenAPI for free |
-| Frontend | TypeScript, Next.js (App Router), Tailwind, shadcn/ui | Typed end to end; server components keep API keys off the client |
+| Frontend | TypeScript, React, Vite, Tailwind | Typed end to end; static build hosts for free; API keys stay in FastAPI ([decision 0001](decisions/0001-stage-1-stack.md)) |
 | Charts | Vega-Lite | A chart is a JSON spec the backend can produce and validate |
-| App database | PostgreSQL 16 with pgvector | One database for relational data and schema embeddings |
+| App database | PostgreSQL 16 with pgvector (from phase 2) | One database for relational data and schema embeddings |
 | Target databases | PostgreSQL and DuckDB | Postgres for realism, DuckDB for a zero-setup demo |
 | SQL parsing | sqlglot | Dialect-aware parser for the validator |
 | LLM | Claude API behind an `LLMClient` port | Structured outputs; vendor swappable |
 | ORM and migrations | SQLAlchemy 2 (async), Alembic | Explicit, versioned schema changes |
 | Packaging | uv, Docker | Reproducible builds |
 | CI | GitHub Actions: ruff, mypy, pytest, eval smoke set | Quality gate on every push |
-| Hosting | API on Fly.io or Render, UI on Vercel, DB on Neon | Free or near-free tiers |
+| Hosting | API on Render or Fly.io, static UI on Vercel or Cloudflare Pages, DB on Neon | Free or near-free tiers |
 
 ## System context
 
 ```mermaid
 flowchart LR
-    U[User] --> UI[Next.js UI]
+    U[User] --> UI[React UI]
     UI --> API[FastAPI]
     API --> APP[(App DB<br/>Postgres + pgvector)]
     API --> LLM[LLM provider]
@@ -62,15 +62,16 @@ querypilot/
     migrations/       # Alembic
     tests/            # unit (domain, pipeline with fakes), integration (real Postgres)
   frontend/
-    app/              # routes: /, /connections, /history
-    components/       # QuestionBox, SqlPanel, ResultTable, Chart, LabelledExplanation
-    lib/              # typed API client generated from OpenAPI
+    src/
+      App.tsx         # single page: schema sidebar, question box, pipeline trace, answer
+      components/     # QuestionBox, PipelineTrace, SqlPanel, ResultTable, ClaimList, ...
+      lib/            # typed API client, mock mode, types mirroring domain models
   evals/
     datasets/         # questions + gold SQL + gold results
     run.py            # runs a config against a dataset
     results.md
   docs/               # this file, decisions/, system-card.md
-  infra/              # Dockerfiles, docker-compose.yml, CI
+  infra/              # docker-compose.yml (CI lives in .github/workflows)
 ```
 
 ## The ask pipeline
