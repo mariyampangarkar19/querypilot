@@ -2,7 +2,9 @@
 
 Ask your database a question in plain English. QueryPilot writes safe SQL, runs it read-only, shows the answer with a chart, and labels every sentence of its explanation as a **fact** (backed by result rows), an **interpretation**, or an **unsupported causal claim**.
 
-> **Status:** in design (Nov 2026). This README is the build plan; sections fill in as each phase ships.
+> **Status:** stage 1 foundation in place (Dec 2026): UI, API skeleton, demo database and test setup. The validator and executor are next.
+
+![QueryPilot answering "Top 5 products by revenue"](docs/screenshots/stage-1-answer.png)
 
 ## Why
 
@@ -31,9 +33,36 @@ flowchart LR
 5. **Chart picker** chooses a table, bar or line chart by rule.
 6. **Claim checker** checks every number in the explanation against the result and labels each sentence.
 
+## Run it locally
+
+You need [uv](https://docs.astral.sh/uv/) and Node 20+.
+
+```bash
+# Backend (http://localhost:8000, docs at /docs)
+cd backend
+cp .env.example .env
+uv sync
+uv run python scripts/seed_demo.py      # builds data/demo.duckdb
+uv run uvicorn app.main:app --reload
+
+# Frontend (http://localhost:5173)
+cd frontend
+cp .env.example .env                     # VITE_API_MODE=mock runs with no backend
+npm install
+npm run dev
+```
+
+Set `VITE_API_MODE=live` to call the backend, and `LLM_PROVIDER=anthropic` with an API key to use a real model. The default fake model answers the demo questions for free.
+
+Checks: `uv run pytest`, `uv run ruff check .`, `uv run mypy app` in `backend/`, and `npm run build` in `frontend/`. CI runs all of them on every push.
+
 ## Phases
 
 - [ ] **1. NL to SQL:** connect a database, generate SQL, run it read-only, show the query
+  - [x] Foundation: UI, API routes, domain types, ports and adapters, DuckDB demo data, CI
+  - [ ] Validator (`backend/app/pipeline/validator.py`, spec in `tests/pipeline/test_validator.py`)
+  - [ ] Executor (`DuckDBTarget.run_select`)
+  - [ ] Claude planner adapter (`adapters/llm/anthropic_client.py`)
 - [ ] **2. Explain and visualise:** plain-language answers, automatic charts, history
 - [ ] **3. Reliable agent:** schema retrieval, SQL validation, error-driven repair, fact vs interpretation labels, honest refusals
 - [ ] **4. Evals and write-up**
@@ -55,7 +84,9 @@ Read-only database role · SQL allow-list enforced by a parser, not a prompt · 
 
 ## Stack
 
-Python · FastAPI · Claude API · sqlglot · Postgres with pgvector · DuckDB · Next.js · Docker · GitHub Actions
+Python · FastAPI · Claude API · sqlglot · DuckDB · Postgres with pgvector (phase 2) · React · TypeScript · Vite · Tailwind · Docker · GitHub Actions
+
+Why this stack for stage 1: [docs/decisions/0001-stage-1-stack.md](docs/decisions/0001-stage-1-stack.md)
 
 Architecture, repository structure and database plan: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 

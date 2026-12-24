@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --color-paper: #f6f6f3;
+  --color-panel: #ffffff;
+  --color-line: #e4e4de;
+  --color-ink: #16181d;
+  --color-muted: #6b6f78;
+  --color-pilot: #1f3a8a;
+  --color-pilot-soft: #e8edfb;
+
+  --color-fact: #0f7b55;
+  --color-fact-soft: #e3f4ec;
+  --color-interp: #8a5a00;
+  --color-interp-soft: #fbf0d9;
+  --color-unsupported: #b4232f;
+  --color-unsupported-soft: #fbe5e6;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+}
+
+.sql-kw {
+  @apply text-pilot font-semibold;
+}
+.sql-fn {
+  @apply text-[#7c3aed];
+}
+.sql-str {
+  @apply text-fact;
+}
+.sql-num {
+  @apply text-interp;
+}
